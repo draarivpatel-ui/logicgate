@@ -836,3 +836,35 @@ test('batch4 csv guard covers invisible unicode prefixes and numeric negatives',
   }
   assert.ok(!String(LL.csvField(-12.5)).includes("'"));
 });
+
+test('bookmark decode rejects duplicate and reserved variable names', function () {
+  function hashFor(vars) {
+    return LL.encodeBookmark({ numVars: vars.length, vars: vars, minterms: [0], dontCares: [], form: 'SOP' });
+  }
+  assert.throws(function () { LL.decodeBookmark(hashFor(['A', 'a'])); }, /duplicate/i);
+  assert.throws(function () { LL.decodeBookmark(hashFor(['AND', 'B'])); }, /reserved/i);
+});
+
+test('negative and non-finite custom gate delays are rejected', function () {
+  var base = {
+    inputs: ['A'], outputs: [{ node: 'g', port: 'y', name: 'Y' }],
+    nodes: [{ id: 'g', type: 'BUF', params: { delay: -1 } }],
+    edges: [{ from: 'IN:A', to: 'g', toPort: 0 }]
+  };
+  assert.throws(function () { LL.criticalPath(base); }, /finite nonnegative/);
+  base.nodes[0].params.delay = NaN;
+  assert.throws(function () { LL.criticalPath(base); }, /finite nonnegative/);
+});
+
+test('markdown report escapes table control characters in every user supplied field', function () {
+  const report = LL.buildReport({
+    circuit: { id: 'x', label: 'bad | label\ninjected', inputs: ['A'] },
+    checks: [{ check: 'bad | check\nnext', result: true, detail: 'detail | cell\nsecond line' }]
+  });
+  const md = LL.reportMarkdown(report);
+  assert.ok(!md.includes('bad | check'), 'raw pipe in check name');
+  assert.ok(!md.includes('detail | cell'), 'raw pipe in detail');
+  assert.ok(!md.includes('label\ninjected'), 'raw newline in circuit label');
+  assert.ok(md.includes('bad \\| check next'), 'escaped check cell');
+  assert.ok(md.includes('detail \\| cell second line'), 'escaped detail cell');
+});

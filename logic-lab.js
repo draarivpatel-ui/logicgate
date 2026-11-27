@@ -67,18 +67,25 @@
     FULL_ADDER: { sum: 8, carry: 6 }
   };
 
+  function checkedDelay(value, node, port) {
+    if (typeof value !== 'number' || !Number.isFinite(value) || value < 0) {
+      throw LabError('gate delay for ' + node.id + ':' + port + ' must be a finite nonnegative number');
+    }
+    return value;
+  }
+
   function gateDelay(node, port, overrides) {
     if (node.params && node.params.delay != null) {
       var own = node.params.delay;
-      if (typeof own === 'number') return own;
-      if (own && typeof own === 'object' && own[port] != null) return own[port];
+      if (typeof own === 'number') return checkedDelay(own, node, port);
+      if (own && typeof own === 'object' && own[port] != null) return checkedDelay(own[port], node, port);
     }
     var table = (overrides && overrides[node.type] != null) ? overrides : DEFAULT_DELAYS;
     var d = table[node.type];
     if (d == null) d = DEFAULT_DELAYS[node.type];
     if (d == null) return 3;
-    if (typeof d === 'number') return d;
-    return d[port] != null ? d[port] : 3;
+    if (typeof d === 'number') return checkedDelay(d, node, port);
+    return checkedDelay(d[port] != null ? d[port] : 3, node, port);
   }
 
   /* Build a resolved graph in the same netlist dialect as logic.js:
@@ -1091,19 +1098,26 @@
     return csvRows(rows);
   }
 
+  function markdownText(value) {
+    return String(value == null ? '' : value)
+      .replace(/[\r\n]+/g, ' ')
+      .replace(/\\/g, '\\\\')
+      .replace(/\|/g, '\\|');
+  }
+
   function reportMarkdown(report) {
     var p = report.payload || report;
     var lines = [];
     lines.push('# LogicGate verification report');
     lines.push('');
-    lines.push('- Tool: ' + p.tool);
-    if (p.circuit) lines.push('- Circuit: ' + p.circuit.label + ' (' + (p.circuit.inputs || []).join(', ') + ')');
-    lines.push('- Delay model: ' + p.delayModel);
+    lines.push('- Tool: ' + markdownText(p.tool));
+    if (p.circuit) lines.push('- Circuit: ' + markdownText(p.circuit.label) + ' (' + markdownText((p.circuit.inputs || []).join(', ')) + ')');
+    lines.push('- Delay model: ' + markdownText(p.delayModel));
     lines.push('');
     lines.push('| Check | Result | Detail |');
     lines.push('| --- | --- | --- |');
     (p.checks || []).forEach(function (c) {
-      lines.push('| ' + c.check + ' | ' + c.result.toUpperCase() + ' | ' + String(c.detail).replace(/\|/g, '\\|') + ' |');
+      lines.push('| ' + markdownText(c.check) + ' | ' + markdownText(c.result).toUpperCase() + ' | ' + markdownText(c.detail) + ' |');
     });
     lines.push('');
     lines.push('SHA-256 (unkeyed tamper-detection digest): `' + (report.sha256 || '') + '`');
@@ -1181,6 +1195,9 @@
     if (!Array.isArray(vars) || vars.length !== n || vars.some(function (x) { return typeof x !== 'string' || !/^[A-Za-z_][A-Za-z0-9_]*$/.test(x); })) {
       throw LabError('bookmark vars must be ' + n + ' identifiers');
     }
+    /* Reuse the engine's case-insensitive duplicate and reserved-word checks:
+       a syntactically plausible but semantically invalid spec must not restore. */
+    LG.evalTruthTable('0', vars);
     var limit = 1 << n;
     function intList(value, label) {
       if (!Array.isArray(value)) throw LabError('bookmark ' + label + ' must be an array');
