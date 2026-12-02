@@ -889,7 +889,7 @@
       return;
     }
     var rows = hazards.slice(0, 12).map(function (h) {
-      var span = h.glitchStartNs != null ? 'glitch t=' + h.glitchStartNs + '&ndash;' + (h.glitchEndNs != null ? h.glitchEndNs : '?') + ' ns' : 'non-monotone excursion';
+      var span = h.glitchStartNs != null ? 'glitch t=' + h.glitchStartNs + '-' + (h.glitchEndNs != null ? h.glitchEndNs : '?') + ' ns' : 'non-monotone excursion';
       return '<div class="prime-row is-essential"><i class="dot" style="background:var(--serious)"></i>' +
         '<span class="term">' + esc(h.input) + ': m' + h.fromVector + ' &rarr; m' + h.toVector + ' &middot; ' + esc(h.output) + ' ' + esc(h.type) + ' &middot; ' + span + '</span>' +
         '<span class="tag">glitch</span></div>';
@@ -940,7 +940,7 @@
       setStatus(el.labStatus, flagged.length
         ? flagged.map(function (o) {
             var g = o.glitch;
-            return o.output + ' ' + o.hazard + (g ? ' glitch t=' + g.startNs + '\u2013' + (g.endNs != null ? g.endNs : '?') + ' ns' : '');
+            return o.output + ' ' + o.hazard + (g ? ' glitch t=' + g.startNs + '-' + (g.endNs != null ? g.endNs : '?') + ' ns' : '');
           }).join('  |  ') + '. Transport model, nominal delays.'
         : 'Transition settles monotonically in ' + sim.tMaxNs + ' ns; no glitch on any output. Transport model, nominal delays.',
         flagged.length ? 'error' : 'ok');

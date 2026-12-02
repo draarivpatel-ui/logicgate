@@ -15,6 +15,7 @@ const REF_ATTRS = new Set([
 ]);
 const ASSET_LINK_RELS = new Set(['stylesheet', 'icon', 'preload', 'modulepreload', 'apple-touch-icon', 'manifest']);
 const CDN_RE = /(?:https?:)?\/\/(?:cdn\.[^\s/]+|cdnjs\.cloudflare\.com|unpkg\.com|(?:[^\s/]+\.)?jsdelivr\.net|fonts\.googleapis\.com|fonts\.gstatic\.com|esm\.sh|cdn\.skypack\.dev)/i;
+const DASH_RE = /[\u2013\u2014]|&(?:ndash|mdash);|\\u201[34]/i;
 
 function walk(dir) {
   const out = [];
@@ -61,7 +62,7 @@ function localPath(url) {
 const files = walk(ROOT);
 const htmlFiles = files.filter((file) => path.extname(file).toLowerCase() === '.html');
 
-test('static markup, aria references, assets, print rules, focus rules, and offline runtime stay intact', () => {
+test('static markup, aria references, assets, print rules, focus rules, typography, and offline runtime stay intact', () => {
   assert.ok(htmlFiles.length > 0, 'expected at least one HTML file');
 
   for (const file of htmlFiles) {
@@ -106,6 +107,9 @@ test('static markup, aria references, assets, print rules, focus rules, and offl
     const rel = path.relative(ROOT, file);
     const text = fs.readFileSync(file, 'utf8');
     assert.ok(!CDN_RE.test(text), `${rel}: runtime CDN dependency must stay offline`);
+    if (!/(?:^|\/)[^/]*test[^/]*\.(?:js|mjs|cjs)$/i.test(rel)) {
+      assert.ok(!DASH_RE.test(text), `${rel}: em/en dashes are defects in user-facing source`);
+    }
   }
 
   const cssText = files
