@@ -2,7 +2,11 @@
 
 **Make logic. Prove every state.** A local hardware workbench that turns Boolean functions into exact circuits, explains their costs and checks the emitted Verilog against every care input.
 
-[Open the workbench](https://aariv.xyz/logicgate/). The browser needs no install, build, account, external asset or network request. Open `index.html` from disk or publish this directory on a static host.
+**Live demo:** [https://aariv.xyz/logicgate/](https://aariv.xyz/logicgate/)
+
+**Video demo:** [Watch the YouTube walkthrough](https://youtu.be/yjgw9OChdvc)
+
+The browser needs no install, build, account, external asset or network request. Open `index.html` from disk or publish this directory on a static host.
 
 ## A judge demo in seconds
 
