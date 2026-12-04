@@ -12,7 +12,7 @@ A Boolean equation can look correct while the minimizer, gate model, or hardware
 
 LogicGate is a zero-dependency browser workbench for exact digital logic synthesis. It parses Boolean expressions, builds truth tables, computes SOP and POS covers, draws Karnaugh map groups, compares gate costs, and exports Verilog-2001 modules with exhaustive testbenches.
 
-Five one-click challenges make the behavior concrete: a cyclic cover that defeats a greedy choice, a hidden static hazard, a seven-segment decoder, a lookahead carry network checked across all 512 vectors, and a clocked two-bit counter. A timing and hazard lab adds benchmark circuits with equivalence checks, critical-path estimates, transport-delay waveforms, structural Verilog exports, and an in-page self-test panel.
+Five one-click challenges make the behavior concrete: a cyclic cover that defeats a greedy choice, a hidden static hazard, a seven-segment decoder, a lookahead carry network checked across all 512 vectors, and a clocked two-bit counter. The one-click **Run 30s Judge Demo** button now sits above the workbench, loads the hazard preset through the real engine, replays truth-table and Verilog round-trip verification, and shows a live proof card connecting the missing consensus cube to measured glitch timing. A timing and hazard lab adds benchmark circuits with equivalence checks, critical-path estimates, transport-delay waveforms, structural Verilog exports, and an in-page self-test panel.
 
 ## How we built it
 

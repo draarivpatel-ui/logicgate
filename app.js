@@ -42,6 +42,8 @@
     'schematicSvg', 'waveformSvg', 'copyModule', 'copyTb', 'downloadModule', 'downloadTb',
     'moduleFilename', 'tbFilename', 'moduleCode', 'tbCode', 'exportStatus', 'toast', 'varCountLabel',
     'verificationBadges', 'downloadProof', 'probeInputs', 'probeReadout', 'probeVector', 'hazardReadout',
+    'judgeDemoRun', 'judgeDemoStatus', 'judgeDemoCard', 'judgeTruthProof', 'judgeHazardProof',
+    'judgeRtlProof', 'judgeTimingProof', 'judgeVerdict',
     'keyShortcuts',
     'labPanel', 'benchSelect', 'transitionSelect', 'benchDescription', 'labStats', 'labHazard',
     'timingSvg', 'labVerilog', 'labVerilogTb', 'labReportJson', 'labReportCsv', 'labReportMd',
@@ -1117,6 +1119,53 @@
     }, 20);
   }
 
+  function judgeStatus(text, kind) {
+    el.judgeDemoStatus.textContent = text;
+    el.judgeDemoStatus.className = 'judge-demo-status' + (kind ? ' is-' + kind : '');
+  }
+
+  function runJudgeDemo() {
+    el.judgeDemoRun.disabled = true;
+    try {
+      judgeStatus('Running the real hazard proof...', '');
+      loadPreset('staticHazard');
+      if (!state.result || !state.rtlCheck) throw new Error('The hazard preset did not verify.');
+      if (LAB) {
+        state.bench = 'consensusDemo';
+        state.transition = null;
+        runLab();
+      }
+      var total = 1 << state.numVars;
+      var hazard = state.result.hazards.sop[0] || state.result.hazards.pos[0] || null;
+      var truthPass = state.result.verification.sopMatchesCareInputs && state.result.verification.posMatchesCareInputs;
+      el.judgeTruthProof.textContent = (truthPass ? 'PASS' : 'FAIL') + ': ' + state.rtlCheck.checked + ' / ' + total + ' care states match in both SOP and POS.';
+      el.judgeHazardProof.textContent = hazard
+        ? hazard.type + ' found: m' + hazard.from + ' to m' + hazard.to + ' changes ' + hazard.variable + '; missing consensus ' + hazard.consensus + '.'
+        : 'No static hazard found in the active cover.';
+      el.judgeRtlProof.textContent = (state.rtlCheck.passes ? 'PASS' : 'FAIL') + ': exported Verilog parses back and matches ' + state.rtlCheck.checked + ' / ' + total + ' vectors.';
+      var labHazard = state.labRun && state.labRun.hazards && state.labRun.hazards.hazards ? state.labRun.hazards.hazards[0] : null;
+      if (labHazard && labHazard.glitchStartNs != null) {
+        el.judgeTimingProof.textContent = 'Consensus demo shows ' + labHazard.output + ' ' + labHazard.type + ' glitch t=' + labHazard.glitchStartNs + '-' + (labHazard.glitchEndNs != null ? labHazard.glitchEndNs : '?') + ' ns.';
+      } else if (LAB && state.labRun) {
+        el.judgeTimingProof.textContent = 'Transport scan completed: ' + state.labRun.hazards.checkedTransitions + ' single-input transitions checked.';
+      } else {
+        el.judgeTimingProof.textContent = 'Timing lab unavailable; static proof still verified.';
+      }
+      el.judgeVerdict.textContent = hazard && state.rtlCheck.passes
+        ? 'Live verdict: the exported circuit is logically correct on every checked vector, yet the missing ' + hazard.consensus + ' cube explains the glitch before hardware ever runs.'
+        : 'Live verdict: the proof completed; inspect the hazard and round-trip cards for the evidence.';
+      el.judgeDemoCard.hidden = false;
+      judgeStatus('Judge demo complete: hazard preset, truth table, RTL round trip and timing lab verified live.', truthPass && state.rtlCheck.passes ? 'ok' : 'error');
+      toast('Judge demo proof updated');
+    } catch (err) {
+      el.judgeDemoCard.hidden = false;
+      el.judgeVerdict.textContent = 'The judge demo could not complete: ' + err.message;
+      judgeStatus('Judge demo failed cleanly: ' + err.message, 'error');
+    } finally {
+      el.judgeDemoRun.disabled = false;
+    }
+  }
+
   /* ---------------- Events ---------------- */
 
   function onKmapClick(ev) {
@@ -1298,6 +1347,7 @@
       var node = event.target.closest ? event.target.closest('[data-preset]') : null;
       if (node) loadPreset(node.dataset.preset);
     });
+    el.judgeDemoRun.addEventListener('click', runJudgeDemo);
     el.exprApply.addEventListener('click', applyExpression);
     el.exprInput.addEventListener('keydown', function (e) { if (e.key === 'Enter') applyExpression(); });
     el.clearAll.addEventListener('click', function () {

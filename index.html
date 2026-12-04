@@ -28,6 +28,27 @@
       </div>
     </header>
 
+    <section class="judge-demo" aria-labelledby="judgeDemoTitle">
+      <div class="judge-demo-copy">
+        <h2 id="judgeDemoTitle">Judge the proof, not the promise</h2>
+        <p>A minimized Boolean equation can still glitch in hardware when adjacent truth-table states lack a shared consensus cube.</p>
+      </div>
+      <div class="judge-demo-action">
+        <button type="button" id="judgeDemoRun" class="btn btn-primary" aria-label="Run the 30 second judge demo" aria-describedby="judgeDemoStatus">Run 30s Judge Demo</button>
+        <p class="judge-demo-status" id="judgeDemoStatus" role="status" aria-live="polite">Ready to load the hazard preset and verify it live.</p>
+      </div>
+      <div class="judge-demo-card" id="judgeDemoCard" aria-live="polite" hidden>
+        <h3>Live proof summary</h3>
+        <div class="judge-proof-grid">
+          <div><span>Truth table</span><strong id="judgeTruthProof">Waiting for run</strong></div>
+          <div><span>Hazard analysis</span><strong id="judgeHazardProof">Waiting for run</strong></div>
+          <div><span>Verilog round trip</span><strong id="judgeRtlProof">Waiting for run</strong></div>
+          <div><span>Transport timing</span><strong id="judgeTimingProof">Waiting for run</strong></div>
+        </div>
+        <p class="judge-verdict" id="judgeVerdict">The demo verdict appears here after one click.</p>
+      </div>
+    </section>
+
     <section class="help-panel" id="helpPanel" hidden>
       <h2>Section 0. Boolean Expression Grammar &amp; Verification Notes</h2>
       <div class="help-grid">
